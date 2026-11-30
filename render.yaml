@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: helpmate-api
+    runtime: docker
+    region: singapore
+    plan: 0.5c-512mb
+    numInstances: 1
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    preDeployCommand: python -m app.migrate
+    healthCheckPath: /api/ready
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: helpmate-db
+          property: connectionString
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: VERIFICATION_REDIS_URL
+        value: unix:///dev/shm/helpmate-review/redis.sock
+databases:
+  - name: helpmate-db
+    region: singapore
+    plan: 0.1c-256mb
+    diskSizeGB: 1
+    ipAllowList: []
